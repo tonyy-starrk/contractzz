@@ -705,3 +705,25 @@ paths available where the contract supports them. See:
   on-chain registry contract considered and rejected there remains the
   fallback if a stronger, on-chain guarantee becomes worth the coupling
   cost.
+
+### Operational guardrails and backend responsibilities
+
+This repo intentionally keeps the contracts narrow and focused on on-chain
+money movement. The contracts do not attempt to reconcile GitHub state,
+prevent duplicate issue commitments across product surfaces, or verify a
+recipient can receive the token before a payout is submitted.
+
+That means the backend and surrounding operator tooling remain the first line
+of defense for workflow integrity:
+
+- `mergefi-backend` should treat a GitHub issue as committed once, even if
+  the same underlying work might later be routed through multiple entrypoints;
+- any payout path that depends on an external recipient being able to receive
+  the token should be preflight-checked before submitting the transaction;
+- contract-level invariants are the minimum guarantee, not a substitute for the
+  backend's own bookkeeping and validation.
+
+This keeps the contract surface easier to reason about while making the
+backend's role explicit: it remains the system of record for issue lifecycle
+and the clearest place to catch accidental double-commitment or invalid
+recipient conditions before they hit the chain.
